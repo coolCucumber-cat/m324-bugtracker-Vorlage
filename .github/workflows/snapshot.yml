@@ -1,0 +1,39 @@
+name: snapshot
+
+# Release-Deploys laufen nur über release.yml (Tags). Hier: jeder Push auf main → SNAPSHOT.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
+
+      - name: Only deploy SNAPSHOT versions
+        run: |
+          VERSION=$(./mvnw -B -q help:evaluate -Dexpression=project.version -DforceStdout)
+          echo "Version: $VERSION"
+          case "$VERSION" in
+            *-SNAPSHOT) ;;
+            *) echo "::error::main must be on a SNAPSHOT version, found $VERSION"; exit 1 ;;
+          esac
+
+      - name: Deploy trackzilla-common SNAPSHOT
+        run: ./mvnw -B -pl trackzilla-common -am deploy
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
