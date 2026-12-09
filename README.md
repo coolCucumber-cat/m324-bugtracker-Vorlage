@@ -1,3 +1,5 @@
+[![build](https://github.com/coolCucumber-cat/m324-bugtracker-Vorlage/actions/workflows/build.yml/badge.svg)](https://github.com/coolCucumber-cat/m324-bugtracker-Vorlage/actions/workflows/build.yml)
+
 # Abgleich: Vorlage `bugtracker25-after Eureka` und Aufgabe 14.3
 
 Vergleich der Vorlage mit der Lernaufgabe *14.3 TrackZilla Maven-Artefakte CI/CD*.
