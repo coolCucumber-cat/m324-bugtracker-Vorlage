@@ -12,6 +12,11 @@
     <name>eureka-server</name>
     <description>eureka-server</description>
 
+    <properties>
+        <!-- Fat-JAR: wird nicht als Maven-Artefakt veröffentlicht -->
+        <maven.deploy.skip>true</maven.deploy.skip>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>org.springframework.cloud</groupId>

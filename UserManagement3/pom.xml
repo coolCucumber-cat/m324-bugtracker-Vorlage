@@ -12,6 +12,11 @@
     <name>UserManagement3</name>
     <description>UserManagement3</description>
 
+    <properties>
+        <!-- Fat-JAR: wird nicht als Maven-Artefakt veröffentlicht -->
+        <maven.deploy.skip>true</maven.deploy.skip>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>ch.clip</groupId>
