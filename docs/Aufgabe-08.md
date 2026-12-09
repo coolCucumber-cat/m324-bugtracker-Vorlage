@@ -47,7 +47,22 @@ BUILD FAILURE
 
 Beide Jobs → **failure**. Die Services werden gar nicht mehr gebaut, weil sie von trackzilla-common abhängen.
 
-**Branch-Protection** für `main`: *Require status checks to pass* mit `build (Java 17)` und `build (Java 21)`. Danach ist der Merge von PR #2 blockiert (siehe Aufgabe 10 bzw. Abschnitt unten).
+**Branch-Protection** für `main` (*Settings → Branches*, hier per API gesetzt, erst nachdem alle Commits auf `main` waren):
+
+- *Require status checks to pass*: `build (Java 17)`, `build (Java 21)`
+- *Require branches to be up to date* (`strict: true`)
+
+Merge-Versuch von PR #2:
+
+```
+$ gh pr view 2 --json mergeStateStatus
+BLOCKED   (build (Java 17): FAILURE, build (Java 21): FAILURE)
+
+$ gh pr merge 2 --merge
+X Pull request #2 is not mergeable: the base branch policy prohibits the merge.
+```
+
+PR #2 wurde danach ungemergt geschlossen.
 
 ## Fragen
 
