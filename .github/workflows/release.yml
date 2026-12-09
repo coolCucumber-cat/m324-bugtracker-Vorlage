@@ -1,0 +1,67 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
+
+      - name: Set version from tag
+        run: ./mvnw -B versions:set -DnewVersion="${GITHUB_REF_NAME#v}" -DgenerateBackupPoms=false
+
+      - name: Build and test all modules
+        run: ./mvnw -B verify
+
+      - name: Deploy trackzilla-common to GitHub Packages
+        run: ./mvnw -B -pl trackzilla-common -am deploy -DskipTests
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Spring Boot 3.3.3's build-image speaks Docker API 1.24, which Docker 29 rejects.
+      # The 3.4.13 plugin negotiates the API version; the JAR itself is still built with 3.3.3.
+      - name: Build TicketManagement3 image
+        run: >
+          ./mvnw -B -pl TicketManagement3
+          org.springframework.boot:spring-boot-maven-plugin:3.4.13:build-image -DskipTests
+
+      - name: Log in to ghcr.io
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push image to ghcr.io
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/ticket-management:${VERSION}"
+          docker tag "trackzilla/ticket-management:${VERSION}" "$IMAGE"
+          docker push "$IMAGE"
+          echo "Pushed $IMAGE" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Create GitHub release with service JARs
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            eureka-server/target/*.jar
+            UserManagement3/target/*.jar
+            TicketManagement3/target/*.jar
+            ApplicationCatalog3/target/*.jar

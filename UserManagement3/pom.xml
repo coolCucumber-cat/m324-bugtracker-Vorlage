@@ -15,6 +15,7 @@
     <properties>
         <!-- Fat-JAR: wird nicht als Maven-Artefakt veröffentlicht -->
         <maven.deploy.skip>true</maven.deploy.skip>
+        <image.name>user-management</image.name>
     </properties>
 
     <dependencies>

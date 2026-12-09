@@ -68,6 +68,8 @@
 					<configuration>
 						<image>
 							<builder>paketobuildpacks/builder-jammy-base:latest</builder>
+							<!-- Image-Namen müssen kleingeschrieben sein, die artifactIds sind es nicht -->
+							<name>trackzilla/${image.name}:${project.version}</name>
 						</image>
 					</configuration>
 				</plugin>

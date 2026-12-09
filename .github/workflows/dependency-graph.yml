@@ -1,0 +1,25 @@
+name: dependency-graph
+
+# Submits the resolved Maven tree (incl. versions managed by Spring Boot) so Dependabot can match advisories.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - uses: advanced-security/maven-dependency-submission-action@v5
+        with:
+          ignore-maven-wrapper: true
