@@ -16,6 +16,7 @@
 	<description>Bugtracker project for Spring Boot with Spring Data Rest</description>
 
 	<modules>
+		<module>trackzilla-common</module>
 		<module>eureka-server</module>
 		<module>UserManagement3</module>
 		<module>TicketManagement3</module>
