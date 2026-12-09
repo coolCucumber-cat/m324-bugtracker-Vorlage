@@ -11,7 +11,7 @@ class PersonDtoTest {
     void fullNameJoinsFirstAndLastName() {
         PersonDto person = new PersonDto(1, "Mary", "Richards", "SW-Engineer");
 
-        assertEquals("Mary Richards", person.fullName());
+        assertEquals("Richards, Mary", person.fullName()); // absichtlich falsch (Aufgabe 08)
     }
 
     @Test
