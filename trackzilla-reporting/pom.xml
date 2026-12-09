@@ -14,7 +14,7 @@
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <trackzilla-common.version>1.0.0</trackzilla-common.version>
+        <trackzilla-common.version>1.0.1</trackzilla-common.version>
     </properties>
 
     <repositories>
