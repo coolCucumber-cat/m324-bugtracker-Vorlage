@@ -1,5 +1,6 @@
 package ch.bbw.bugtracker;
 
+import ch.clip.trackzilla.common.PersonDto;
 import jakarta.persistence.*;
 
 @Entity
@@ -20,29 +21,23 @@ public class Application {
     private Integer owner_id;
 
     @Transient
-    private String ownerName;
-
-    @Transient
-    private String ownerRole;
+    private PersonDto owner;
 
     public Application() {
     }
 
     public Application(String name, Integer owner_id,
                        String description) {
-        this.id = id;
         this.name = name;
         this.owner_id = owner_id;
         this.description = description;
     }
-    public Application(String name, Integer owner_id,
-                       String description, String ownerName, String ownerRole) {
-        this.id = id;
+
+    public Application(String name, String description, PersonDto owner) {
         this.name = name;
-        this.owner_id = owner_id;
+        this.owner_id = owner.id();
         this.description = description;
-        this.ownerRole = ownerRole;
-        this.ownerName = ownerName;
+        this.owner = owner;
     }
 
     public Integer getId() {
@@ -84,24 +79,31 @@ public class Application {
                 "id=" + id +
                 ", name='" + name + '\'' +
                 ", owner=" + owner_id +
-                ", ownerName='" + ownerName + '\'' +
+                ", ownerName='" + getOwnerName() + '\'' +
                 ", description='" + description + '\'' +
                 '}';
     }
 
+    // ownerName/ownerRole stay in the REST representation; the values now come from PersonDto.
+    // A name sent by a client is kept unsplit as firstName, so fullName() returns it unchanged.
     public void setOwnerName(String name) {
-        this.ownerName = name;
+        this.owner = new PersonDto(owner_id, name, null, getOwnerRole());
     }
 
     public String getOwnerName() {
-        return ownerName;
+        if (owner == null || (owner.firstName() == null && owner.lastName() == null)) {
+            return null;
+        }
+        return owner.fullName();
     }
 
     public void setOwnerRole(String role) {
-        this.ownerRole = role;
+        this.owner = owner == null
+                ? new PersonDto(owner_id, null, null, role)
+                : new PersonDto(owner.id(), owner.firstName(), owner.lastName(), role);
     }
 
     public String getOwnerRole() {
-        return ownerRole;
+        return owner == null ? null : owner.role();
     }
 }
